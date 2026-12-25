@@ -6,6 +6,7 @@ export async function generar({ ligas, temp, salida, di = console.log }) {
   await rm(salida, { recursive: true, force: true });
   await mkdir(new URL('datos/', salida), { recursive: true });
   const indice = [];
+  let raros = 0;
   for (const liga of ligas) {
     const jugados = (await calendario(liga, temp)).filter(x => x.jugado);
     let mal = 0;
@@ -17,7 +18,8 @@ export async function generar({ ligas, temp, salida, di = console.log }) {
     const equipos = [...new Map(jugados.flatMap(x => [x.local, x.visitante]).map(e => [e.id, e])).values()];
     for (const e of equipos) for (const j of await plantilla(e)) {
       try {
-        const { compis, escala, ...m } = await mapa(liga, temp, j.equipo, j.id, j.nombre), f = `${j.equipo}-${j.id}`;
+        const { compis, avisos, ...m } = await mapa(liga, temp, j.equipo, j.id, j.nombre), f = `${j.equipo}-${j.id}`;
+        if (avisos.length) { raros++; if (raros <= 15) di(`  ${j.nombre}: ${avisos.join(' ')}`); }
         await writeFile(new URL(`datos/${f}.json`, salida), JSON.stringify(m));
         const [club] = m.sub.split(', ');
         indice.push({ f, n: j.nombre, c: club, l: LIGAS[liga], t: `${m.tiros.filter(s => s[2]).length}/${m.tiros.length}` });
@@ -25,6 +27,8 @@ export async function generar({ ligas, temp, salida, di = console.log }) {
     }
   }
   if (!indice.length) throw new Error('No ha salido ningún jugador.');
+  di(`${raros} de ${indice.length} jugadores con avisos`);
+  if (raros > indice.length * .25) throw new Error('Demasiados datos no cuadran con las actas: no se actualiza la web.');
   await writeFile(new URL('jugadores.json', salida), JSON.stringify({ fecha: new Date().toISOString(), jugadores: indice }));
   for (const [de, a] of [['estatica.html', 'index.html'], ['mapa.js', 'mapa.js'], ['mapa.css', 'mapa.css']]) await cp(new URL('./public/' + de, import.meta.url), new URL(a, salida));
   await writeFile(new URL('.nojekyll', salida), '');

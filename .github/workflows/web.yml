@@ -24,17 +24,17 @@ jobs:
       - run: npm install --ignore-scripts && npx playwright install --with-deps chromium
       - uses: actions/cache/restore@v4
         with:
-          path: cache/p-*.json
-          key: partidos-${{ github.run_id }}
-          restore-keys: partidos-
+          path: cache/acta-*.json
+          key: actas-${{ github.run_id }}
+          restore-keys: actas-
       - run: npm run generar
         env:
           LIGAS: "2"   # 1 Primera, 2 Segunda, 3 Tercera, 4 LF Endesa, 67 LF Challenge, 9 LF 2. Ejemplo: "1,2"
       - uses: actions/cache/save@v4
         if: always()
         with:
-          path: cache/p-*.json
-          key: partidos-${{ github.run_id }}
+          path: cache/acta-*.json
+          key: actas-${{ github.run_id }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: web }

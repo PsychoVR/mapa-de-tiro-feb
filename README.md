@@ -56,7 +56,7 @@ El navegador pedirá usuario y clave: el usuario puede ser cualquiera. Para deja
 
 1. `feb.js` abre baloncestoenvivo.feb.es con un navegador sin ventana: calendario, plantillas y cada partido.
 2. En cada partido lee el acta y recoge el JSON que la propia web pide para «Gráfico de tiro».
-3. `tiros.js` pasa las coordenadas a metros. La escala no está documentada: prueba varias y elige la que reproduce los triples intentados del acta.
+3. `tiros.js` pasa las coordenadas a metros. La FEB las da en porcentaje de la pista entera.
 4. `public/mapa.js` dibuja la pista en Canvas 2D con una cámara en perspectiva.
 
 Si el gráfico y el acta no coinciden, la app lo avisa en pantalla.
@@ -64,7 +64,6 @@ Si el gráfico y el acta no coinciden, la app lo avisa en pantalla.
 ## Límites
 
 - No hay API pública de la FEB. Si cambian su web, habrá que ajustar `feb.js`.
-- Solo se ha probado con páginas simuladas (`npm test`), no contra la web real.
 - El aviso legal de la FEB prohíbe el uso comercial de sus contenidos sin autorización. Pídela antes de publicar la app o venderla.
 - Con `npm start` solo responde en tu ordenador. `PORT` cambia el puerto y `HOST` la dirección.
-- La FEB podría bloquear las visitas desde un servidor. Pruébala antes en tu ordenador.
+- Si los datos no cuadran con las actas, la web no se actualiza y se queda la versión anterior.

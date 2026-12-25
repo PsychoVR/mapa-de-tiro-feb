@@ -6,30 +6,21 @@ import { chromium } from 'playwright';
 process.env.PAUSA_MS = '0';
 const { usarPreparacion, cerrar } = await import('../feb.js');
 const { servidor } = await import('../server.js');
-const { calibrar, aMetros } = await import('../tiros.js');
+const { desajuste, aMetros, leerJSON } = await import('../tiros.js');
 const D = JSON.parse(await readFile(new URL('./harguindey.json', import.meta.url), 'utf8'));
 const CACHE = new URL('../cache/', import.meta.url), YO = '1997544', TOL = '1010318';
 const de = j => D.tiros.filter(s => s[0] === j);
 const quipo = (i, n) => `<div><a href="https://baloncestoenvivo.feb.es/Equipo.aspx?i=${i}">${n}</a></div>`;
-// ida: metros → unidades de la FEB, repartiendo los tiros entre las dos canastas
-const FORMAS = {
-  'pista entera, 10 cm por unidad': (x, d, i) => { let X = d, Y = 7.5 - x; if (i % 2) { X = 28 - X; Y = 15 - Y; } return [X / .1, Y / .1]; },
-  'pista entera, porcentajes': (x, d, i) => { let X = d, Y = 7.5 - x; if (i % 2) { X = 28 - X; Y = 15 - Y; } return [X / .28, Y / .15]; },
-  'media pista, 5,45 cm por unidad': (x, d) => [(7.5 - x) / .0545, d / .0545],
-};
+// ida: metros → porcentajes de la FEB, repartiendo los tiros entre las dos canastas
+const aFEB = (x, d, i) => { let X = d, Y = 7.5 - x; if (i % 2) { X = 28 - X; Y = 15 - Y; } return [X / .28, Y / .15]; };
 const partido = (j, f) => ({ SHOTCHART: { TEAM: [{ name: 'TOLEDO', id: TOL, PLAYER: [{ no: '17', id: YO }] }, { name: 'RIVAL', id: '9', PLAYER: [{ no: '17', id: '5' }] }], SHOTS: [...de(j).map((s, i) => { const [x, y] = f(s[3], s[4], i); return { x: String(x), y: String(y), m: String(s[2]), player: '17', team: '0', quarter: '1' }; }), ...[[1, 2.5], [0, 8.6]].map(([x, d]) => ({ x: f(x, d, 0)[0], y: f(x, d, 0)[1], m: '1', player: '8', team: '0', quarter: '1' })), { x: '10', y: '70', m: '1', player: '17', team: '1', quarter: '2' }] } });
 
-test('reconoce la escala a partir de los triples del acta', async () => {
-  const { leerJSON } = await import('../tiros.js');
-  for (const [nombre, f] of Object.entries(FORMAS)) {
-    const p = D.partidos.map(({ j }) => ({ ...leerJSON(partido(j, f)), jugadores: [{ equipo: 0, dorsal: '17', t3: de(j).filter(s => s[1] === 3).length }] }));
-    const r = calibrar(p);
-    assert.equal(r.escala.nombre, nombre);
-    const q = aMetros(p[0].tiros[0], r.escala), s = de(1)[0];
-    assert.ok(Math.abs(q.x - s[3]) < .01 && Math.abs(q.d - s[4]) < .01, nombre);
-  }
+test('pasa los porcentajes de la FEB a metros', () => {
+  // tiros reales del partido ante Cáceres, comparados con su posición conocida
+  for (const [x, y, X, D] of [[31.01, 68.62, -2.8, 8.7], [74.13, 81.47, 4.7, 7.2]]) { const p = aMetros({ x, y }); assert.ok(Math.abs(p.x - X) < .1 && Math.abs(p.d - D) < .1); }
+  const p = D.partidos.map(({ j }) => ({ ...leerJSON(partido(j, aFEB)), jugadores: [{ equipo: 0, dorsal: '17', t3: de(j).filter(s => s[1] === 3).length }] }));
+  assert.ok(desajuste(p) < .05);
 });
-
 const PREP = p => p.route('**/*', r => {
     const u = new URL(r.request().url()), html = body => r.fulfill({ contentType: 'text/html; charset=utf-8', body });
     if (u.pathname === '/calendario.aspx') {
@@ -40,10 +31,10 @@ const PREP = p => p.route('**/*', r => {
     if (u.pathname === '/Equipo.aspx') return html(u.searchParams.get('i') === TOL ? `<a href="/Jugador.aspx?i=${TOL}&c=${YO}">ALEJANDRO HARGUINDEY MANEIRO</a><a href="/Jugador.aspx?i=${TOL}&c=22">OTRO COMPAÑERO</a>` : '<p>Sin plantilla</p>');
     if (u.pathname === '/Partido.aspx') {
       const j = +u.searchParams.get('p'), c = v => `${de(j).filter(s => s[1] === v && s[2]).length}/${de(j).filter(s => s[1] === v).length}`;
-      const tabla = (i, id, n, a, b) => `<table><tr><th>I</th></tr><tr><td>*</td><td>17</td><td><a href="/Jugador.aspx?i=${i}&c=${id}&med=0">${n}</a></td><td>31:12</td><td>13</td><td>${a}</td><td>${b}</td></tr></table>`;
+      const tabla = (i, id, n, a, b) => `<table><tr><th>I</th></tr><tr><td>*</td><td>17</td><td><a href="/Jugador.aspx?i=${i}&c=${id}&med=0">${n}</a></td><td>31:12</td><td>13</td><td>${a}<span style="display:none">50%</span></td><td>${b}</td></tr></table>`;
       return html(`<a href="#" onclick="fetch('https://datos.feb.es/tiros/${j}')">Gráfico de tiro</a>${tabla(TOL, YO, 'A. HARGUINDEY MANEIRO', c(2), c(3)).replace('</table>', `<tr><td></td><td>8</td><td><a href="/Jugador.aspx?i=${TOL}&c=22&med=0">O. COMPAÑERO</a></td><td>10:00</td><td>5</td><td>1/1</td><td>1/1</td></tr></table>`)}${tabla('9', '5', 'R. RIVAL', '1/1', '0/0')}`);
     }
-    if (u.hostname === 'datos.feb.es') return r.fulfill({ json: partido(+u.pathname.split('/').pop(), FORMAS['pista entera, 10 cm por unidad']), headers: { 'access-control-allow-origin': '*' } });
+    if (u.hostname === 'datos.feb.es') return r.fulfill({ json: partido(+u.pathname.split('/').pop(), aFEB), headers: { 'access-control-allow-origin': '*' } });
     return r.abort();
   });
 const simular = () => usarPreparacion(PREP);
