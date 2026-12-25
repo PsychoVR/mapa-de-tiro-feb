@@ -15,6 +15,8 @@ export async function generar({ ligas, temp, salida, di = console.log }) {
       for (const x of jugados.slice(-14)) { const { datos } = await partido(x.id); di(`${x.local.nombre} - ${x.visitante.nombre}: ${Math.round(100 * desajuste([datos]))} %, ${datos.tiros.length} tiros`); }
       const { datos } = await partido(process.env.MUESTRA);
       for (const j of datos.jugadores) { const s = datos.tiros.filter(t => t.equipo === j.equipo && t.dorsal === j.dorsal); di(`${j.equipo} ${j.dorsal}: ${s.length} tiros, ${s.filter(t => margen3(aMetros(t)) > 0).length} triples por posición, ${j.t3} en el acta`); }
+      for (const e of [0, 1]) for (const c of [1, 2, 3, 4]) { const s = datos.tiros.filter(t => t.equipo === e && t.cuarto === c); di(`equipo ${e} cuarto ${c}: ${s.length} tiros, x media ${Math.round(s.reduce((a, t) => a + t.x, 0) / s.length)}`); }
+      di('BRUTO ' + JSON.stringify(datos.tiros.filter(t => t.equipo === 1).map(t => [t.dorsal, t.m ? 1 : 0, +t.x.toFixed(1), +t.y.toFixed(1)])));
       return [];
     }
     for (const [i, x] of jugados.entries()) {
