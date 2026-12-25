@@ -1,6 +1,10 @@
 name: Actualizar la web
 on:
   workflow_dispatch:
+    inputs:
+      muestra:
+        description: "Solo para revisar: n.º de partido de la FEB. Vacío, actualiza la web"
+        required: false
   schedule:
     - cron: "17 3 * * 0,1,4"   # madrugada de domingo, lunes y jueves (UTC)
 permissions:
@@ -29,6 +33,7 @@ jobs:
           restore-keys: actas-
       - run: npm run generar
         env:
+          MUESTRA: ${{ inputs.muestra }}
           LIGAS: "2"   # 1 Primera, 2 Segunda, 3 Tercera, 4 LF Endesa, 67 LF Challenge, 9 LF 2. Ejemplo: "1,2"
       - uses: actions/cache/save@v4
         if: always()
@@ -36,7 +41,10 @@ jobs:
           path: cache/acta-*.json
           key: actas-${{ github.run_id }}
       - uses: actions/configure-pages@v5
+        if: ${{ !inputs.muestra }}
       - uses: actions/upload-pages-artifact@v3
+        if: ${{ !inputs.muestra }}
         with: { path: web }
       - id: pub
+        if: ${{ !inputs.muestra }}
         uses: actions/deploy-pages@v4

@@ -10,6 +10,7 @@ export async function generar({ ligas, temp, salida, di = console.log }) {
   for (const liga of ligas) {
     const jugados = (await calendario(liga, temp)).filter(x => x.jugado);
     let mal = 0;
+    if (process.env.MUESTRA) { const { acta, datos } = await partido(process.env.MUESTRA); di(JSON.stringify(datos.tiros.filter(t => t.dorsal === '17').slice(0, 12))); di(JSON.stringify(datos.jugadores.slice(0, 12))); di(JSON.stringify(acta.slice(0, 8))); return []; }
     for (const [i, x] of jugados.entries()) {
       try { await partido(x.id); } catch (e) { mal++; di(`  ${x.local.nombre} - ${x.visitante.nombre}: ${e.message}`); if (mal >= 8 && mal > (i + 1) / 2) throw new Error('Fallan demasiados partidos seguidos. La FEB ha cambiado la web o bloquea este servidor.'); }
       if ((i + 1) % 20 === 0) di(`${LIGAS[liga]}: ${i + 1} de ${jugados.length} partidos`);
