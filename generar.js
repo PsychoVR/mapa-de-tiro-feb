@@ -10,7 +10,13 @@ export async function generar({ ligas, temp, salida, di = console.log }) {
   for (const liga of ligas) {
     const jugados = (await calendario(liga, temp)).filter(x => x.jugado);
     let mal = 0;
-    if (process.env.MUESTRA) { const { acta, datos } = await partido(process.env.MUESTRA); di(JSON.stringify(datos.tiros.filter(t => t.dorsal === '17').slice(0, 12))); di(JSON.stringify(datos.jugadores.slice(0, 12))); di(JSON.stringify(acta.slice(0, 8))); return []; }
+    if (process.env.MUESTRA) {
+      const { desajuste, margen3, aMetros } = await import('./tiros.js');
+      for (const x of jugados.slice(-14)) { const { datos } = await partido(x.id); di(`${x.local.nombre} - ${x.visitante.nombre}: ${Math.round(100 * desajuste([datos]))} %, ${datos.tiros.length} tiros`); }
+      const { datos } = await partido(process.env.MUESTRA);
+      for (const j of datos.jugadores) { const s = datos.tiros.filter(t => t.equipo === j.equipo && t.dorsal === j.dorsal); di(`${j.equipo} ${j.dorsal}: ${s.length} tiros, ${s.filter(t => margen3(aMetros(t)) > 0).length} triples por posición, ${j.t3} en el acta`); }
+      return [];
+    }
     for (const [i, x] of jugados.entries()) {
       try { await partido(x.id); } catch (e) { mal++; di(`  ${x.local.nombre} - ${x.visitante.nombre}: ${e.message}`); if (mal >= 8 && mal > (i + 1) / 2) throw new Error('Fallan demasiados partidos seguidos. La FEB ha cambiado la web o bloquea este servidor.'); }
       if ((i + 1) % 20 === 0) di(`${LIGAS[liga]}: ${i + 1} de ${jugados.length} partidos`);

@@ -12,12 +12,12 @@ const CACHE = new URL('../cache/', import.meta.url), YO = '1997544', TOL = '1010
 const de = j => D.tiros.filter(s => s[0] === j);
 const quipo = (i, n) => `<div><a href="https://baloncestoenvivo.feb.es/Equipo.aspx?i=${i}">${n}</a></div>`;
 // ida: metros → porcentajes de la FEB, repartiendo los tiros entre las dos canastas
-const aFEB = (x, d, i) => { let X = d, Y = 7.5 - x; if (i % 2) { X = 28 - X; Y = 15 - Y; } return [Y / .15, X / .28]; };
+const aFEB = (x, d, i) => { let X = d, Y = 7.5 - x; if (i % 2) { X = 28 - X; Y = 15 - Y; } return [X / .28, Y / .15]; };
 const partido = (j, f) => ({ SHOTCHART: { TEAM: [{ name: 'TOLEDO', id: TOL, PLAYER: [{ no: '17', id: YO }] }, { name: 'RIVAL', id: '9', PLAYER: [{ no: '17', id: '5' }] }], SHOTS: [...de(j).map((s, i) => { const [x, y] = f(s[3], s[4], i); return { x: String(x), y: String(y), m: String(s[2]), player: '17', team: '0', quarter: '1' }; }), ...[[1, 2.5], [0, 8.6]].map(([x, d]) => ({ x: f(x, d, 0)[0], y: f(x, d, 0)[1], m: '1', player: '8', team: '0', quarter: '1' })), { x: '10', y: '70', m: '1', player: '17', team: '1', quarter: '2' }] } });
 
 test('pasa los porcentajes de la FEB a metros', () => {
   // tiros reales del partido ante Cáceres, comparados con su posición conocida
-  for (const [x, y, X, D] of [[68.62, 31.01, -2.8, 8.7], [81.47, 74.13, 4.7, 7.2]]) { const p = aMetros({ x, y }); assert.ok(Math.abs(p.x - X) < .1 && Math.abs(p.d - D) < .1); }
+  for (const [x, y, X, D] of [[31.01, 68.62, -2.8, 8.7], [74.13, 81.47, 4.7, 7.2]]) { const p = aMetros({ x, y }); assert.ok(Math.abs(p.x - X) < .1 && Math.abs(p.d - D) < .1); }
   const p = D.partidos.map(({ j }) => ({ ...leerJSON(partido(j, aFEB)), jugadores: [{ equipo: 0, dorsal: '17', t3: de(j).filter(s => s[1] === 3).length }] }));
   assert.ok(desajuste(p) < .05);
 });
