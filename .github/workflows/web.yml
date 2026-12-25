@@ -1,0 +1,42 @@
+name: Actualizar la web
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 0,1,4"   # madrugada de domingo, lunes y jueves (UTC)
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: web
+  cancel-in-progress: false
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.pub.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --ignore-scripts && npx playwright install --with-deps chromium
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache/p-*.json
+          key: partidos-${{ github.run_id }}
+          restore-keys: partidos-
+      - run: npm run generar
+        env:
+          LIGAS: "2"   # 1 Primera, 2 Segunda, 3 Tercera, 4 LF Endesa, 67 LF Challenge, 9 LF 2. Ejemplo: "1,2"
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: cache/p-*.json
+          key: partidos-${{ github.run_id }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web }
+      - id: pub
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,9 @@
+{
+  "name": "mapa-de-tiro-feb",
+  "version": "1.0.0",
+  "description": "Buscador de jugadores FEB que genera su mapa de tiro animado",
+  "type": "module",
+  "scripts": { "start": "node server.js", "generar": "node generar.js", "test": "node --test test/app.test.js", "postinstall": "playwright install chromium" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "playwright": "1.66.1" }
+}

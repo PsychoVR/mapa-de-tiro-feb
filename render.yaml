@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: mapa-de-tiro-feb
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /salud
+    envVars:
+      - key: CLAVE
+        generateValue: true

@@ -1,0 +1,10 @@
+services:
+  mapa:
+    build: .
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]   # nginx o Caddy delante, con HTTPS
+    environment:
+      CLAVE: ${CLAVE:?Pon una clave en el fichero .env}
+    volumes: ["cache:/app/cache"]
+volumes:
+  cache:

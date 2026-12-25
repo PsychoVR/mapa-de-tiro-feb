@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa de tiro FEB</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mapa.css">
+<style>
+#bus{max-width:1240px;margin:auto;padding:16px 16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+#bus label{font-size:14px;color:var(--soft)}#bus label:first-child{grid-column:1/-1}
+#bus input,#bus select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;font:16px Archivo,sans-serif;color:#fff;background:var(--deep);border:1px solid var(--soft);border-radius:8px}
+#bus button{grid-column:1/-1;background:var(--ball);color:#241003;font-weight:800;height:48px}#bus button:disabled{opacity:.5}
+#est{max-width:1240px;margin:10px auto 0;padding:0 16px;min-height:24px}#est.mal{color:#ffc9a6}
+#rec{max-width:1240px;margin:auto;padding:0 16px;display:flex;gap:6px;overflow-x:auto}#rec:not(:empty){margin-top:12px}#rec button{flex:none;padding:0 14px;background:var(--mid);font-size:15px}#rec button[aria-current=true]{background:#fff;color:var(--deep);font-weight:700}
+#otro{display:block;max-width:1240px;margin:auto;padding:0 16px;font-size:14px;color:var(--soft)}#otro select{display:block;width:100%;max-width:420px;height:46px;margin-top:4px;padding:0 12px;font:16px Archivo,sans-serif;color:#fff;background:var(--deep);border:1px solid var(--soft);border-radius:8px}
+#lista{max-width:1240px;margin:auto;padding:0 16px}#lista button{display:block;width:100%;text-align:left;padding:10px 12px;background:var(--mid);margin-top:6px}#lista small{display:block;color:var(--soft);font-size:14px}
+@media(min-width:800px){#bus{grid-template-columns:2fr 1fr 1fr auto;padding:24px 32px 0}#bus label:first-child,#bus button{grid-column:auto}#bus button{padding:0 28px}#est,#lista,#rec,#otro{padding-left:32px;padding-right:32px}}
+
+#bus{grid-template-columns:minmax(0,1fr)!important}
+#lista{max-height:46vh;overflow-y:auto}#lista:not(:empty){padding-bottom:12px;border-bottom:1px solid var(--mid)}
+</style></head><body>
+<form id="bus"><label>Jugador o equipo<input id="q" type="search" autocomplete="off" placeholder="Escribe un nombre"></label></form>
+<p id="est" role="status">Cargando jugadores…</p><div id="lista"></div>
+<main hidden>
+<header class="side"><b id="dor"></b><div class="who"><h1 id="nom"></h1><p id="sub"></p></div>
+<label class="photo" id="photo"><span>Añadir foto</span><input type="file" id="file" accept="image/*"></label></header>
+<div class="nums side"><div><strong><i id="mk" style="font-style:normal">0</i><small id="at">/0</small></strong><span>canastas</span></div><div><strong id="pc">0%</strong><span>acierto</span></div><div><strong><i id="m3" style="font-style:normal">0</i><small id="a3">/0</small></strong><span>triples</span></div></div>
+<section class="court" aria-label="Pista"><canvas id="c" role="img" aria-label="Media pista con la posición de cada tiro. Arrastra para girar la cámara."></canvas>
+<div class="views" id="views"></div><p id="info"></p></section>
+<div class="play side"><button id="pp" aria-label="Pausar"></button><input type="range" id="tl" min="0" max="1000" value="0" aria-label="Momento de la animación"><button id="sp" aria-label="Velocidad">1×</button></div>
+<div class="games side" id="games"></div>
+<div class="fil side"><div id="ft"></div><div id="fr"></div></div>
+<div class="side" id="zones"></div>
+<p class="note side" id="nota"></p>
+<label class="note side tone">Color de la pista <input type="color" id="tono" value="#14714a"></label>
+</main>
+<script src="mapa.js"></script>
+<script>{
+const $=i=>document.getElementById(i),llano=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const est=(t,mal)=>{$('est').textContent=t;$('est').className=mal?'mal':''};let J=[],fecha='',ahora='';
+const json=async u=>{const r=await fetch(u);if(!r.ok)throw Error('No se han podido cargar los datos. Prueba a recargar.');return r.json()};
+const resumen=()=>`${J.length} jugadores. Actualizado el ${fecha}.`;
+function lista(){
+  const p=llano($('q').value).split(/\s+/).filter(Boolean),r=p.length?J.filter(j=>p.every(x=>j.b.includes(x))):[];
+  $('lista').replaceChildren(...r.slice(0,40).map(j=>{const b=document.createElement('button'),s=document.createElement('small');b.type='button';b.textContent=j.n;s.textContent=`${j.c}, ${j.l}. Tiros ${j.t}`;b.append(s);b.onclick=()=>{location.hash='j'+j.f;$('q').value='';lista();$('q').blur()};return b}));
+  est(p.length&&!r.length?'No hay ningún jugador con ese nombre.':resumen(),p.length&&!r.length)}
+async function abre(){
+  const j=J.find(j=>'j'+j.f==location.hash.slice(1));if(!j||ahora==j.f)return;ahora=j.f;
+  try{const m=await json(`datos/${j.f}.json`);if(ahora!=j.f)return;document.querySelector('main').hidden=false;verMapa(m);document.title=j.n+' · Mapa de tiro FEB';scrollTo(0,0)}catch(e){ahora='';est(e.message,true)}}
+$('q').oninput=lista;$('bus').onsubmit=e=>{e.preventDefault();$('lista').querySelector('button')?.click()};addEventListener('hashchange',abre);
+json('jugadores.json').then(d=>{J=d.jugadores.map(j=>({...j,b:llano(j.n+' '+j.c)})).sort((a,b)=>a.n.localeCompare(b.n,'es'));fecha=new Date(d.fecha).toLocaleDateString('es-ES',{day:'numeric',month:'long'});est(resumen());abre()}).catch(e=>est(e.message,true));
+}</script></body></html>
