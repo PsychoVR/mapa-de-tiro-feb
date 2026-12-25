@@ -92,7 +92,6 @@ function ui(){
 $('pp').onclick=()=>{if(t>=dur){t=0;sel=null;playing=true}else playing=!playing;pi();dirty=true};
 $('sp').onclick=()=>{speed=speed==1?2:speed==2?.5:1;$('sp').textContent=(speed==.5?'0,5':speed)+'×'};
 $('tl').oninput=e=>{t=dur*e.target.value/1000;playing=false;sel=null;pi();dirty=true};
-$('file').onchange=e=>{const f=e.target.files[0];if(f){$('photo').style.backgroundImage=`url(${URL.createObjectURL(f)})`;$('photo').style.border=0;$('photo').firstElementChild.textContent=''}};
 let dr=null;
 cv.onpointerdown=e=>{dr={x:e.clientX,y:e.clientY,a:cam.y,p:cam.p,m:0};cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(Math.hypot(dx,dy)>6)dr.m=1;if(!dr.m)return;goal=null;cam.y=Math.max(-75,Math.min(75,dr.a-dx*.3));if(e.pointerType=='mouse')cam.p=Math.max(15,Math.min(89,dr.p+dy*.25));dirty=true};
@@ -117,6 +116,6 @@ window.verMapa=D=>{
   EQ=[D.equipo,...D.partidos.map(p=>p.e)];const e=$('esc');e.hidden=!D.equipo;e.onerror=()=>e.hidden=true;if(D.equipo)e.src=escudo(D.equipo);
   let b=0,bn=0;G.forEach((_,i)=>{const n=i?S.filter(s=>s[0]==i&&s[2]).length:0;if(n>bn){bn=n;b=i}});
   $('nota').textContent=(b&&G.length>2?`Mejor partido: ${G[b]}, ${bn} canasta${bn==1?'':'s'}. `:'')+D.nota;
-  $('photo').style.cssText=D.foto?`background-image:url(${D.foto});border:0`:'';$('photo').firstElementChild.textContent=D.foto?'':'Añadir foto';$('file').value='';
+  $('ficha').hidden=!D.id;$('ficha').href=`https://baloncestoenvivo.feb.es/Jugador.aspx?i=${encodeURIComponent(D.equipo)}&c=${encodeURIComponent(D.id)}`;$('photo').hidden=!D.foto;$('photo').style.backgroundImage=D.foto?`url(${D.foto})`:'';
   game=0;val=0;res=-1;build();if(!on){on=true;requestAnimationFrame(tick)}};
 }

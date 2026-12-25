@@ -22,8 +22,8 @@ h2{margin:22px 0 8px;font-size:22px;line-height:1.1;font-weight:850;font-stretch
 .cifras{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,1fr);gap:8px 18px;margin:18px 0 6px;align-items:end;font-variant-numeric:tabular-nums}
 .cifras i{font-style:normal}.cifras strong{display:block;font-size:32px;line-height:1;font-weight:850}.cifras small{font-size:.55em;font-weight:650;color:var(--soft)}.cifras span{font-size:15px;color:var(--soft)}
 .gran{grid-column:2/-1}.gran strong{font-size:62px;line-height:.9;font-weight:900}
-.photo{grid-row:1/3;width:104px;height:132px;border:1.5px dashed var(--soft);border-radius:10px;display:grid;place-items:center;text-align:center;cursor:pointer;background:center top/cover}
-.photo input{position:absolute;opacity:0;width:1px;height:1px}.photo:focus-within{outline:3px solid var(--ball)}
+.photo{grid-row:1/3;width:104px;height:132px;border-radius:10px;background:center top/cover}
+.cifras:has(.photo[hidden]){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)}.photo[hidden]~.gran{grid-column:1}
 @media(min-width:900px){.top img{width:84px;height:84px}#dor{font-size:110px}}
 .court{margin:0 -16px;position:relative}
 canvas{display:block;width:100%;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
@@ -52,3 +52,4 @@ input[type=range]{flex:1;height:44px;accent-color:var(--ball);margin:0}
 [hidden]{display:none!important}
 .games img{display:block;width:30px;height:30px;object-fit:contain;margin:0 auto 5px}
 #lista button{display:grid;grid-template-columns:34px 1fr;gap:0 12px;align-items:center}#lista button img{width:34px;height:34px;object-fit:contain;grid-row:1/3}
+#ficha{display:inline-block;padding:12px 0 0;font-size:16px;color:#fff;text-decoration-color:var(--ball);text-decoration-thickness:2px;text-underline-offset:4px}
