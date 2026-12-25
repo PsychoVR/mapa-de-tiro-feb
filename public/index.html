@@ -20,14 +20,21 @@
 <p id="est" role="status"></p><div id="lista"></div>
 <label id="otro" hidden>Otro jugador del equipo<select id="compi"></select></label>
 <main hidden>
-<header class="side"><b id="dor"></b><div class="who"><h1 id="nom"></h1><p id="sub"></p></div>
-<label class="photo" id="photo"><span>Añadir foto</span><input type="file" id="file" accept="image/*"></label></header>
-<div class="nums side"><div><strong><i id="mk" style="font-style:normal">0</i><small id="at">/0</small></strong><span>canastas</span></div><div><strong id="pc">0%</strong><span>acierto</span></div><div><strong><i id="m3" style="font-style:normal">0</i><small id="a3">/0</small></strong><span>triples</span></div></div>
+<header>
+<div class="top"><img id="esc" alt="" referrerpolicy="no-referrer"><div><strong>Mapa de tiro</strong><span id="sub"></span></div><b id="dor"></b></div>
+<h1 id="nom"><span id="pila"></span><span id="ape"></span><span id="ape2"></span></h1>
+</header>
+<div class="cifras side"><label class="photo" id="photo"><span>Añadir foto</span><input type="file" id="file" accept="image/*"></label>
+<div class="gran"><strong><i id="mk">0</i><small id="at">/0</small></strong><span>canastas</span></div>
+<div><strong id="pc">0%</strong><span>acierto</span></div><div><strong><i id="m3">0</i><small id="a3">/0</small></strong><span>triples</span></div></div>
 <section class="court" aria-label="Pista"><canvas id="c" role="img" aria-label="Media pista con la posición de cada tiro. Arrastra para girar la cámara."></canvas>
 <div class="views" id="views"></div><p id="info"></p></section>
 <div class="play side"><button id="pp" aria-label="Pausar"></button><input type="range" id="tl" min="0" max="1000" value="0" aria-label="Momento de la animación"><button id="sp" aria-label="Velocidad">1×</button></div>
+<h2 class="side">Partidos</h2>
 <div class="games side" id="games"></div>
+<h2 class="side">Tiros</h2>
 <div class="fil side"><div id="ft"></div><div id="fr"></div></div>
+<h2 class="side">Por zona</h2>
 <div class="side" id="zones"></div>
 <p class="note side" id="nota"></p>
 <label class="note side tone">Color de la pista <input type="color" id="tono" value="#14714a"></label>

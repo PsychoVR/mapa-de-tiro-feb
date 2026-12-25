@@ -41,7 +41,7 @@ export const margen3 = p => p.d < 2.99 ? Math.max(Math.abs(p.x) - 6.6, distancia
 /** Parte de los triples que no cuadra con el acta. Si sube mucho, la FEB ha cambiado las coordenadas. */
 export function desajuste(partidos) {
   let error = 0, total = 0;
-  for (const { tiros, jugadores } of partidos) for (const j of jugadores) {
+  for (const { tiros, jugadores } of partidos) for (const j of jugadores.filter(j => j.equipo < 2)) {
     const suyos = tiros.filter(t => t.equipo === j.equipo && t.dorsal === j.dorsal);
     error += Math.abs(suyos.filter(t => margen3(aMetros(t)) > 0).length - (j.t3 || 0)); total += suyos.length;
   }

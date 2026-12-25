@@ -61,6 +61,11 @@ El navegador pedirá usuario y clave: el usuario puede ser cualquiera. Para deja
 
 Si el gráfico y el acta no coinciden, la app lo avisa en pantalla.
 
+## Fotos y escudos
+
+- Los escudos se cargan desde la web de la FEB.
+- Las fotos las pones tú: guarda en `fotos/` una imagen por jugador, con su número de la FEB (`fotos/1997544.jpg`; es el número `c` de su ficha). Usa fotos con permiso.
+
 ## Límites
 
 - No hay API pública de la FEB. Si cambian su web, habrá que ajustar `feb.js`.

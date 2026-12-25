@@ -1,5 +1,8 @@
 {
-let S=[],G=[''];const limpio=n=>n.replace(/^(ante|en la pista de) /,''),mayus=n=>n[0].toUpperCase()+n.slice(1);
+let S=[],G=[''],EQ=[];const escudo=i=>`https://imagenes.feb.es/Imagen.aspx?i=${encodeURIComponent(i)}&ti=1`;
+const ajusta=()=>{const a=document.getElementById('ape'),w=a.parentElement.clientWidth;if(!w||!a.textContent)return;a.style.display='inline-block';a.style.fontSize='100px';const k=a.offsetWidth;a.style.display='';a.style.fontSize=Math.min(innerWidth<900?104:120,96*w/k)+'px'};
+addEventListener('resize',ajusta);document.fonts?.ready.then(ajusta);document.fonts?.addEventListener('loadingdone',ajusta);
+const limpio=n=>n.replace(/^(ante|en la pista de) /,''),mayus=n=>n[0].toUpperCase()+n.slice(1);
 const $=i=>document.getElementById(i),RIM=[0,1.575,3.05],FL=.75,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const num=(n,d=1)=>n.toFixed(d).replace('.',',');
 const col=(l,a=1)=>`hsl(${hue} ${sat}% ${l}% / ${a})`;let hue=155,sat=70;
@@ -80,7 +83,7 @@ function seg(id,a,get,set){$(id).innerHTML=a.map(([n,v],i)=>`<button id="${id}${
 const pi=()=>{$('pp').innerHTML=playing?'<svg viewBox="0 0 20 20"><path d="M3 2h5v16H3zM12 2h5v16h-5z"/></svg>':'<svg viewBox="0 0 20 20"><path d="M4 1l14 9-14 9z"/></svg>';$('pp').setAttribute('aria-label',playing?'Pausar':'Reproducir')};
 let view='Grada';
 function ui(){
-  $('games').innerHTML=G.map((n,i)=>{const q=S.filter(s=>!i||s[0]==i);return`<button id="g${i}" class="${i==game?'on':''}" aria-pressed="${i==game}" aria-label="${i?'Partido '+n:'Todos los partidos'}">${i?limpio(n):'Todos'}<span>${q.filter(s=>s[2]).length}/${q.length}</span></button>`}).join('');
+  $('games').innerHTML=G.map((n,i)=>{const q=S.filter(s=>!i||s[0]==i);return`<button id="g${i}" class="${i==game?'on':''}" aria-pressed="${i==game}" aria-label="${i?'Partido '+n:'Todos los partidos'}">${EQ[i]?`<img src="${escudo(EQ[i])}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${i?limpio(n):'Todos'}<span>${q.filter(s=>s[2]).length}/${q.length}</span></button>`}).join('');
   G.forEach((n,i)=>$('g'+i).onclick=()=>{game=i;build();$('g'+i).focus({preventScroll:true})});
   seg('ft',[['Todos',0],['Dobles',2],['Triples',3]],()=>val,v=>{val=v;sel=null});
   seg('fr',[['Todos',-1],['Dentro',1],['Fuera',0]],()=>res,v=>{res=v;sel=null});
@@ -109,9 +112,11 @@ let on=false;
 /* D: {nombre, dorsal, sub, nota, partidos:[{j, rival}], tiros:[[n.º de partido, valor, anotado, x, d, fotograma?]]} */
 window.verMapa=D=>{
   S=D.tiros;G=['',...D.partidos.map(p=>p.rival)];
-  $('dor').textContent=D.dorsal;$('nom').textContent=D.nombre;$('sub').textContent=D.sub;
+  $('dor').textContent=D.dorsal;$('sub').textContent=D.sub;
+  const [pi1,ap,ap2]=D.partes||['',D.nombre,''];$('pila').textContent=pi1;$('ape').textContent=ap;$('ape2').textContent=ap2;ajusta();
+  EQ=[D.equipo,...D.partidos.map(p=>p.e)];const e=$('esc');e.hidden=!D.equipo;e.onerror=()=>e.hidden=true;if(D.equipo)e.src=escudo(D.equipo);
   let b=0,bn=0;G.forEach((_,i)=>{const n=i?S.filter(s=>s[0]==i&&s[2]).length:0;if(n>bn){bn=n;b=i}});
   $('nota').textContent=(b&&G.length>2?`Mejor partido: ${G[b]}, ${bn} canasta${bn==1?'':'s'}. `:'')+D.nota;
-  $('photo').style.cssText='';$('photo').firstElementChild.textContent='Añadir foto';$('file').value='';
+  $('photo').style.cssText=D.foto?`background-image:url(${D.foto});border:0`:'';$('photo').firstElementChild.textContent=D.foto?'':'Añadir foto';$('file').value='';
   game=0;val=0;res=-1;build();if(!on){on=true;requestAnimationFrame(tick)}};
 }

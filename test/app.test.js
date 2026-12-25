@@ -61,7 +61,7 @@ test('del nombre al mapa, en el navegador', async t => {
   assert.match(await p.textContent('#nota'), /Mejor partido: ante Getafe, 7 canastas/);
   // cambio a un compañero, vuelta con los vistos y enlace directo
   await p.selectOption('#compi', '22');
-  await p.waitForFunction(() => document.querySelector('#nom').textContent === 'Otro Compañero');
+  await p.waitForFunction(() => /Otro.*Compañero/.test(document.querySelector('#nom').textContent));
   await p.evaluate(() => { const e = document.getElementById('tl'); e.value = 1000; e.dispatchEvent(new Event('input')); }); await p.waitForTimeout(300);
   assert.equal(await p.textContent('#mk') + await p.textContent('#at'), '22/22');
   assert.equal(await p.textContent('#m3') + await p.textContent('#a3'), '11/11');
@@ -86,6 +86,8 @@ test('web estática para GitHub Pages o FTP', async t => {
   await rm(CACHE, { recursive: true, force: true }); simular();
   const salida = new URL('../web-prueba/', import.meta.url);
   const r = await generar({ ligas: ['2'], temp: '2026', salida, di() {} });
+  assert.deepEqual((await import('../feb.js')).partesNombre('Alejandro Harguindey Maneiro', 'HARGUINDEY MANEIRO'), ['Alejandro', 'Harguindey', 'Maneiro']);
+  assert.deepEqual((await import('../feb.js')).partesNombre('Riley Callahan Hayes', 'HAYES'), ['Riley Callahan', 'Hayes', '']);
   assert.deepEqual(r.map(j => j.n).sort(), ['Alejandro Harguindey Maneiro', 'Otro Compañero']);
   const s = http.createServer(async (q, a) => { try { const f = q.url.split('?')[0].replace('/sub/', '') || 'index.html'; const b = await readFile(new URL(f, salida)); a.writeHead(200, { 'content-type': f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'text/html; charset=utf-8' }); a.end(b); } catch { a.writeHead(404); a.end(); } });
   await new Promise(k => s.listen(0, '127.0.0.1', k));
@@ -97,9 +99,10 @@ test('web estática para GitHub Pages o FTP', async t => {
   await p.fill('#q', 'harguin'); if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO.replace('.png', '3.png') });
   await p.click('#lista button'); await p.waitForSelector('main:not([hidden])');
   await p.fill('#q', 'otro'); await p.press('#q', 'Enter');
-  await p.waitForFunction(() => document.querySelector('#nom').textContent === 'Otro Compañero');
+  await p.waitForFunction(() => /Otro.*Compañero/.test(document.querySelector('#nom').textContent));
   await p.goBack(); await p.waitForFunction(() => /Harguindey/.test(document.querySelector('#nom').textContent));
   await p.evaluate(() => { const e = document.getElementById('tl'); e.value = 1000; e.dispatchEvent(new Event('input')); }); await p.waitForTimeout(300);
   assert.equal(await p.textContent('#mk') + await p.textContent('#at'), '44/92');
+  if (process.env.FOTO) { await p.setViewportSize({ width: 390, height: 1500 }); await p.waitForTimeout(400); await p.screenshot({ path: process.env.FOTO.replace('.png', '4.png') }); await p.setViewportSize({ width: 1240, height: 1000 }); await p.waitForTimeout(400); await p.screenshot({ path: process.env.FOTO.replace('.png', '5.png') }); }
   assert.deepEqual(errores, []);
 });

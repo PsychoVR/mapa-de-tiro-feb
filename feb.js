@@ -95,7 +95,7 @@ const leePartido = id => guardado(`acta-${id}`, 8760, () => pagina(async p => {
   p.on('response', r => { if (/json/i.test(r.headers()['content-type'] ?? '')) vistos.push(r.json().then(leerJSON, () => null)); });
   await p.goto(`${WEB}/Partido.aspx?p=${id}`, { waitUntil: 'domcontentloaded' });
   await p.locator('table a[href*="ugador.aspx"]').first().waitFor();
-  const acta = await p.locator('table').evaluateAll(ts => ts.filter(t => t.querySelector('a[href*="ugador.aspx"]')).flatMap((t, equipo) => [...t.rows].flatMap(r => {
+  const acta = await p.locator('table').evaluateAll(ts => ts.filter(t => t.querySelector('a[href*="ugador.aspx"]')).slice(0, 2).flatMap((t, equipo) => [...t.rows].flatMap(r => {
     const a = r.querySelector('a[href*="ugador.aspx"]'); if (!a) return [];
     const c = [...r.cells].map(x => x.innerText.trim()), n = [...r.cells].indexOf(a.closest('td'));
     const f = i => { const m = c[i].match(/^(\d+)\s*\/\s*(\d+)/); return m ? [+m[1], +m[2]] : [NaN, NaN]; };
@@ -110,6 +110,19 @@ const leePartido = id => guardado(`acta-${id}`, 8760, () => pagina(async p => {
   return { acta, datos };
 }));
 
+/** Apellidos tal como salen en el acta («A. HARGUINDEY MANEIRO»), para no confundirlos con segundos nombres. */
+export const apellidos = id => guardado(`nom-${id}`, 8760, () => pagina(async p => {
+  await p.goto(`${WEB}/Partido.aspx?p=${id}`, { waitUntil: 'domcontentloaded' });
+  const l = p.locator('table a[href*="ugador.aspx"]'); await l.first().waitFor();
+  return Object.fromEntries(await l.evaluateAll(as => as.map(a => [new URL(a.href).searchParams.get('c'), a.textContent.trim().replace(/^(\p{L}\.[\s-]*)+/u, '')])));
+}));
+/** [nombre, apellido que va en grande, resto] */
+export function partesNombre(nombre, ape) {
+  const t = nombre.split(' '), a = ape && llano(nombre).endsWith(llano(ape)) ? ape.split(/\s+/).length : t.length > 3 ? 2 : Math.max(1, t.length - 1);
+  const i = Math.max(0, t.length - a); let k = i + 1;
+  while (k < t.length && /^(de|del|la|las|los|el|y|a|da|do|dos|di|van|von|der|den|al|el|ben|san|mc|o)$/i.test(t[k - 1])) k++;
+  return [t.slice(0, i).join(' '), t.slice(i, k).join(' '), t.slice(k).join(' ')];
+}
 const titulo = s => s.toLowerCase().replace(/(^|[\s.'-])\p{L}/gu, c => c.toUpperCase()).replace(/ (De|Del|La|Las|Los|El|Y)(?= )/g, m => m.toLowerCase()).replace(/\b(Uemc|Sdp|Cb|Ucam|Ud|Cd)\b/g, m => m.toUpperCase()).replace('Bcbadajoz', 'BCBadajoz');
 const corto = s => titulo( s.replace(/\b(club baloncesto|baloncesto|basket|fs)\b/gi, '').replace(/(^|\s)c\.?\s?b\.?(?=\s|$)/gi, '').replace(/\s+/g, ' ').trim() || s);
 
@@ -130,11 +143,11 @@ export async function mapa(liga, temp, equipo, jugador, nombre, avisar = () => {
     const t = tirosDe(datos, { equipo: yo.equipo, dorsal: yo.dorsal, t3: yo.t3[1] }), oficial = yo.t2[1] + yo.t3[1], dentro = yo.t2[0] + yo.t3[0];
     if (t.length !== oficial || t.filter(s => s[1]).length !== dentro) avisos.push(`${rivalDe(x)}: el gráfico trae ${t.filter(s => s[1]).length}/${t.length} y el acta ${dentro}/${oficial}.`);
     if (!t.length) continue;
-    partidos.push({ j: x.jornada, rival: rivalDe(x) });
+    partidos.push({ j: x.jornada, rival: rivalDe(x), e: x.local.id === equipo ? x.visitante.id : x.local.id });
     t.forEach(s => tiros.push([partidos.length, ...s]));
   }
   if (!tiros.length) throw new Error('Este jugador no ha tirado a canasta en los partidos leídos.');
   const u = suyos[0], club = u.local.id === equipo ? u.local.nombre : u.visitante.nombre;
   const compis = await plantilla({ id: equipo, nombre: club }).catch(() => []);
-  return { compis, nombre, dorsal: con.at(-1).yo.dorsal, sub: `${corto(club)}, ${LIGAS[liga]} ${temp}-${String(+temp + 1).slice(2)}`, partidos, tiros, avisos, nota: `Datos: FEB, hasta el partido ${partidos.at(-1).rival}.` };
+  return { compis, id: jugador, equipo, partes: partesNombre(nombre), nombre, dorsal: con.at(-1).yo.dorsal, sub: `${corto(club)}, ${LIGAS[liga]} ${temp}-${String(+temp + 1).slice(2)}`, partidos, tiros, avisos, nota: `Datos: FEB, hasta el partido ${partidos.at(-1).rival}.` };
 }

@@ -28,7 +28,9 @@ jobs:
       - run: npm install --ignore-scripts && npx playwright install --with-deps chromium
       - uses: actions/cache/restore@v4
         with:
-          path: cache/acta-*.json
+          path: |
+            cache/acta-*.json
+            cache/nom-*.json
           key: actas-${{ github.run_id }}
           restore-keys: actas-
       - run: npm run generar
@@ -38,7 +40,9 @@ jobs:
       - uses: actions/cache/save@v4
         if: always()
         with:
-          path: cache/acta-*.json
+          path: |
+            cache/acta-*.json
+            cache/nom-*.json
           key: actas-${{ github.run_id }}
       - uses: actions/configure-pages@v5
         if: ${{ !inputs.muestra }}
