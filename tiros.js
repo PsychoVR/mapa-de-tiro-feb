@@ -27,10 +27,10 @@ export function leerJSON(json) {
   };
 }
 
-// La FEB da cada tiro en porcentaje de la pista entera: x a lo largo (28 m) e y a lo ancho (15 m).
+// La FEB da cada tiro en porcentaje de la pista entera: y a lo largo (28 m) y x a lo ancho (15 m).
 // Comprobado el 25-12-2026 contra posiciones conocidas: coincide con unos 5 cm de diferencia.
 export function aMetros(t) {
-  let d = t.x * .28, l = t.y * .15;
+  let d = t.y * .28, l = t.x * .15;
   if (d > 14) { d = 28 - d; l = 15 - l; }   // la otra canasta, girada 180°
   return { x: 7.5 - l, d };                 // x positiva: a la derecha de quien ataca
 }
